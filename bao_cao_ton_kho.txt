@@ -1,5 +1,0 @@
-=== BÁO CÁO TỒN KHO MÁY BÁN HÀNG ===
-Mã SP    | Tên Sản Phẩm         | Đã Bán     | Tồn Kho   
--------------------------------------------------------
-SP01     | Sting dâu            | 2          | 3         
-SP02     | Coca Cola            | 1          | 9         
