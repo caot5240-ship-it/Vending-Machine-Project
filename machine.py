@@ -5,9 +5,27 @@ class MayBanHang:
     def __init__(self):
         self.danh_sach_san_pham: List[SanPham] = []
         self.tong_tien_thu_duoc = 0.0
+        self.tong_so_luong_ban_duoc = 0 # Biến đếm số lượng độc lập
 
     def them_san_pham(self, sp: SanPham):
         self.danh_sach_san_pham.append(sp)
+
+    # --- TÍNH NĂNG MỚI: XÓA SẢN PHẨM ---
+    def xoa_san_pham(self, ma_hoac_ten_sp: str) -> bool:
+        sp = self.tim_san_pham(ma_hoac_ten_sp)
+        if sp:
+            self.danh_sach_san_pham.remove(sp)
+            print(f"✅ Da xoa san pham '{sp.ten_sp}' khoi danh sach.")
+            return True
+        print(f"❌ Loi: Khong tim thay san pham '{ma_hoac_ten_sp}' de xoa.")
+        return False
+
+    # --- TÍNH NĂNG MỚI: DOANH THU & SỐ LƯỢNG ---
+    def hien_thi_tong_tien_ban_duoc(self):
+        print(f"\n💰 Tong so tien ban duoc cua may: {self.tong_tien_thu_duoc:,.0f} VND")
+
+    def hien_thi_tong_so_luong_ban_duoc(self):
+        print(f"📦 Tong so luong san pham ban duoc cua may: {self.tong_so_luong_ban_duoc}")
 
     def hien_thi_danh_sach(self):
         print("\n=== DANH SACH SAN PHAM TRONG MAY ===")
@@ -31,7 +49,7 @@ class MayBanHang:
         for sp in self.danh_sach_san_pham:
             if sp.ma_sp.strip().lower() == tu_khoa or sp.ten_sp.strip().lower() == tu_khoa:
                 return sp
-        return None
+        return sp if sp else None
 
     def xu_ly_giao_dich(self, ma_hoac_ten_sp: str, tien_khach_dua: float) -> str:
         san_pham = self.tim_san_pham(ma_hoac_ten_sp)
@@ -45,7 +63,10 @@ class MayBanHang:
         if not san_pham.giam_ton_kho(1):
             return "Loi he thong: Khong the cap nhat so luong ton kho!"
 
+        # --- FIX BUG: CỘNG TIỀN VÀ CỘNG CẢ SỐ LƯỢNG Ở ĐÂY ---
         self.tong_tien_thu_duoc += san_pham.gia
+        self.tong_so_luong_ban_duoc += 1 
+        
         tien_thua = tien_khach_dua - san_pham.gia
         return f"Giao dich thanh cong!\nBan da mua: {san_pham.ten_sp}\nTien thoi lai: {tien_thua:,.0f} VND"
 
@@ -59,18 +80,3 @@ class MayBanHang:
             file.write("-" * 76 + "\n")
             file.write(f"Tong doanh thu: {self.tong_tien_thu_duoc:,.0f} VND\n")
         print(f"Da xuat bao cao ra file: {ten_file}")
-#Test
-if __name__ == "__main__":
-    may = MayBanHang()
-    may.them_san_pham(SanPham("SP01", "Sting dau", 10000, 5))
-    may.them_san_pham(SanPham("SP02", "Coca Cola", 12000, 12))
-    may.them_san_pham(SanPham("SP04", "Banh snack", 15000, 0))
-
-    print("\n=== TEST GIAO DICH ===")
-    print("[Test 1]", may.xu_ly_giao_dich("SP04", 20000)) #hết hàng
-    print("-" * 50)
-    print("[Test 2]", may.xu_ly_giao_dich("SP01", 4000))  #thiếu tiền
-    print("-" * 50)
-    print("[Test 3]", may.xu_ly_giao_dich("Coca Cola", 20000)) #Mua thành công
-    
-    may.xuat_bao_cao()
